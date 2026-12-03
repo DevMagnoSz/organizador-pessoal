@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Ícone do app: página de calendário branca sobre a cor de destaque (accent). Fundo inteiro (o sistema arredonda);
+       símbolo dentro dos 80% centrais (maskable). Gerar os PNG (na pasta web/public):
+       for t in 180:apple-touch-icon 192:icone-192 512:icone-512 64:favicon; do
+         magick -background none -density 300 icone.svg -resize ${t%:*}x${t%:*} -strip PNG24:${t#*:}.png; done -->
+  <rect width="512" height="512" fill="#007aff"/>
+  <g fill="none" stroke="#ffffff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="136" y="158" width="240" height="214" rx="34"/>
+    <path d="M136 226h240M196 128v58M316 128v58"/>
+  </g>
+  <g fill="#ffffff">
+    <circle cx="196" cy="276" r="15"/><circle cx="256" cy="276" r="15"/><circle cx="316" cy="276" r="15"/>
+    <circle cx="196" cy="326" r="15"/><circle cx="256" cy="326" r="15"/>
+  </g>
+</svg>

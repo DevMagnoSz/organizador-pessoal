@@ -1,0 +1,17 @@
+node_modules/
+dist/
+data/
+.env
+.venv/
+.claude/settings.local.json
+.claude/worktrees/
+massa-de-dados.json
+.idea/
+
+# Skill de design de terceiros: só os arquivos que o CLAUDE.md usa
+.agents/**
+!.agents/**/
+!.agents/skills/design-taste-frontend/library/palettes.json
+!.agents/skills/design-taste-frontend/library/type.json
+!.agents/skills/design-taste-frontend/references/system.md
+!.agents/skills/design-taste-frontend/references/motion.md
