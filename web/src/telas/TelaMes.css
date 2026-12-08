@@ -62,3 +62,10 @@
 
 .tela-mes .segmentos { margin-bottom: 16px; }
 .tela-mes__lupa { color: var(--accent); }
+
+/* Semana com período: trilhos (4px) à esquerda ligam os dias; blocos encostados, sem gap. */
+.tela-mes__bloco { display: flex; align-items: stretch; gap: 4px; }
+.tela-mes__conteudo { flex: 1; min-width: 0; }
+.tela-mes__trilho { flex: none; width: 4px; }
+.tela-mes__trilho--inicio { border-top-left-radius: 2px; border-top-right-radius: 2px; }
+.tela-mes__trilho--fim { border-bottom-left-radius: 2px; border-bottom-right-radius: 2px; }

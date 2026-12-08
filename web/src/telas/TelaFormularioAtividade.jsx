@@ -8,9 +8,9 @@ import './TelaFormularioAtividade.css';
 const TEMPO_CONFIRMACAO_MS = 4000;
 const DURACOES = [[15, '15 min'], [30, '30 min'], [60, '1 h'], [120, '2 h']];
 
-function validar({ titulo, inicio, fim, diaInteiro, dia, repeticao }) {
+function validar({ titulo, inicio, fim, diaInteiro, dia, ate, repeticao }) {
   if (!titulo.trim()) return 'Informe o título.';
-  if (diaInteiro) return dia ? '' : 'Informe o dia.';
+  if (diaInteiro) return !dia ? 'Informe o dia.' : ate && ate < dia ? 'O fim precisa ser depois do início.' : '';
   if (repeticao && !inicio) return 'Informe o início para repetir.';
   if (fim && !inicio) return 'Informe o início antes do fim.';
   if (fim && deCampoDataHora(fim) < deCampoDataHora(inicio)) return 'O fim precisa ser depois do início.';
@@ -19,6 +19,11 @@ function validar({ titulo, inicio, fim, diaInteiro, dia, repeticao }) {
 
 // Só em nova (atividade = null), opcionais: dataInicial = dia escolhido no calendário (sugere o início);
 // modelo = atividade de base para preencher os campos (Duplicar); soEsteDia = o modelo é um dia separado da série.
+const formatoPeriodo = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric' });
+const formatoPeriodoFim = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+const DIA_MS = 86_400_000;
+const dataDoCampo = (campo) => { const [a, m, d] = campo.split('-').map(Number); return new Date(a, m - 1, d); };
+
 export function TelaFormularioAtividade({ atividade, dataInicial = null, modelo = null, soEsteDia = false, atividades = [], agora = new Date(), aoSalvar, aoExcluir, aoCancelar }) {
   const edicao = atividade !== null;
   const base = atividade ?? modelo;
@@ -31,6 +36,8 @@ export function TelaFormularioAtividade({ atividade, dataInicial = null, modelo 
   const [fim, setFim] = useState(() => (base ? paraCampoDataHora(base.fim) : fimAoMudarInicio('', inicio, '')));
   const [diaInteiro, setDiaInteiro] = useState(base?.dia_inteiro ?? false);
   const [dia, setDia] = useState(base?.dia_inteiro ? paraCampoDataHora(base.inicio).slice(0, 10) : '');
+  // Até (opcional): último dia de um período; vazio = um dia só.
+  const [ate, setAte] = useState(base?.dia_inteiro && base.fim ? paraCampoDataHora(base.fim).slice(0, 10) : '');
   const [repeticao, setRepeticao] = useState(base?.repeticao ?? null);
   const [cor, setCor] = useState(base?.cor ?? 'padrao');
   const [descricao, setDescricao] = useState(base?.descricao ?? '');
@@ -77,18 +84,18 @@ export function TelaFormularioAtividade({ atividade, dataInicial = null, modelo 
 
   function enviar(evento) {
     evento.preventDefault();
-    const mensagem = validar({ titulo, inicio, fim, diaInteiro, dia, repeticao });
+    const mensagem = validar({ titulo, inicio, fim, diaInteiro, dia, ate, repeticao });
     if (mensagem) return setErro(mensagem);
-    const [ano, mes, diaDoMes] = dia.split('-').map(Number);
+    const periodo = diaInteiro && ate > dia;
     executar(() => aoSalvar({
       ...base,
       id: atividade?.id ?? crypto.randomUUID(),
       titulo: titulo.trim(),
       descricao,
-      inicio: diaInteiro ? new Date(ano, mes - 1, diaDoMes).toISOString() : deCampoDataHora(inicio),
-      fim: diaInteiro ? null : deCampoDataHora(fim),
+      inicio: diaInteiro ? dataDoCampo(dia).toISOString() : deCampoDataHora(inicio),
+      fim: diaInteiro ? (periodo ? dataDoCampo(ate).toISOString() : null) : deCampoDataHora(fim),
       dia_inteiro: diaInteiro,
-      repeticao,
+      repeticao: periodo ? null : repeticao,
       excecoes: base?.excecoes ?? [],
       cor,
     }));
@@ -104,6 +111,7 @@ export function TelaFormularioAtividade({ atividade, dataInicial = null, modelo 
     atividades,
     atividade?.id,
   );
+  const emPeriodo = diaInteiro && Boolean(dia) && ate > dia;
   const horario = (a) => `${formatarHora(a.inicio)}${a.fim ? `–${formatarHora(a.fim)}` : ''}`;
 
   return (
@@ -132,10 +140,21 @@ export function TelaFormularioAtividade({ atividade, dataInicial = null, modelo 
           Dia inteiro
         </label>
         {diaInteiro ? (
-          <div className="tela-formulario__campo">
-            <label htmlFor="campo-dia">Dia</label>
-            <input id="campo-dia" name="dia" autoComplete="off" type="date" value={dia} onChange={(e) => setDia(e.target.value)} />
-          </div>
+          <>
+            <div className="tela-formulario__campo">
+              <label htmlFor="campo-dia">Dia</label>
+              <input id="campo-dia" name="dia" autoComplete="off" type="date" value={dia} onChange={(e) => setDia(e.target.value)} />
+            </div>
+            <div className="tela-formulario__campo">
+              <label htmlFor="campo-ate">Até (opcional)</label>
+              <input id="campo-ate" name="ate" autoComplete="off" type="date" value={ate} min={dia || undefined} onChange={(e) => setAte(e.target.value)} />
+              {dia && ate > dia && (
+                <p className="tela-formulario__aviso">
+                  {Math.round((dataDoCampo(ate) - dataDoCampo(dia)) / DIA_MS) + 1} dias · de {formatoPeriodo.format(dataDoCampo(dia))} a {formatoPeriodoFim.format(dataDoCampo(ate))}. Sem “Até”, vale só um dia.
+                </p>
+              )}
+            </div>
+          </>
         ) : (
           <>
             <div className="tela-formulario__campo">
@@ -169,10 +188,11 @@ export function TelaFormularioAtividade({ atividade, dataInicial = null, modelo 
         )}
         {!soEsteDia && <div className="tela-formulario__campo">
           <label htmlFor="campo-repeticao">Repetir</label>
-          <select id="campo-repeticao" name="repeticao" value={repeticao ?? ''} onChange={(e) => setRepeticao(e.target.value || null)}>
+          <select id="campo-repeticao" name="repeticao" value={emPeriodo ? '' : repeticao ?? ''} disabled={emPeriodo} onChange={(e) => setRepeticao(e.target.value || null)}>
             <option value="">Nunca</option>
             {Object.entries(REPETICOES).map(([valor, nome]) => <option key={valor} value={valor}>{nome}</option>)}
           </select>
+          {emPeriodo && <p className="tela-formulario__aviso">Um período não se repete.</p>}
           {edicao && atividade.repeticao && (
             <p className="tela-formulario__aviso">Mudanças valem para todas as repetições. Para mudar um dia só, use … › Editar só este dia.</p>
           )}

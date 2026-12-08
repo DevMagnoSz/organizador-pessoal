@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { agruparPorDia, chaveDia, diasDaSemana, nomeDoMes } from '../dominio/calendario.js';
+import { agruparPorDia, chaveDia, diasCobertos, diasDaSemana, ehPeriodo, nomeDoMes, posicaoNoPeriodo } from '../dominio/calendario.js';
 import { formatarDataExtensa, formatarHora, mesmoDia } from '../dominio/datas.js';
 import { chaveOcorrencia, expandirOcorrencias } from '../dominio/recorrencia.js';
+import { corDaAtividade } from '../dominio/coresAtividade.js';
 import { Segmentos } from '../componentes/financas/Segmentos.jsx';
 import { GradeMes } from '../componentes/GradeMes.jsx';
 import { GradeAno } from '../componentes/GradeAno.jsx';
@@ -61,23 +62,20 @@ export function TelaMes({ atividades, agora, diaSelecionado, aoSelecionarDia, ao
   const irParaHoje = () => (visao === 'semana' ? irParaDia(hoje) : irParaMes(agora.getFullYear(), agora.getMonth()));
 
   const noMes = expandirOcorrencias(atividades, new Date(ano, mes, 1), new Date(ano, mes + 1, 1));
-  const doDia = noMes
-    .filter((a) => a.inicio && mesmoDia(a.inicio, diaSelecionado))
-    .sort(porDiaInteiroEInicio);
+  const doDia = [...(agruparPorDia(noMes).get(chaveDia(diaSelecionado)) ?? [])].sort(porDiaInteiroEInicio);
   const titulo = formatarDataExtensa(diaSelecionado);
 
   const inicioDoDia = new Date(diaSelecionado.getFullYear(), diaSelecionado.getMonth(), diaSelecionado.getDate());
-  const proximosDias = visao === 'lista'
-    ? [...agruparPorDia(expandirOcorrencias(
-      atividades,
-      inicioDoDia,
-      new Date(inicioDoDia.getFullYear(), inicioDoDia.getMonth(), inicioDoDia.getDate() + DIAS_NA_LISTA),
-    )).values()]
-    : [];
+  const fimDaJanela = new Date(inicioDoDia.getFullYear(), inicioDoDia.getMonth(), inicioDoDia.getDate() + DIAS_NA_LISTA);
+  const chavesDaJanela = Array.from({ length: DIAS_NA_LISTA }, (_, i) => chaveDia(new Date(inicioDoDia.getFullYear(), inicioDoDia.getMonth(), inicioDoDia.getDate() + i)));
+  // Sem repetição, expandirOcorrencias devolve a atividade inteira: períodos que começaram antes entram.
+  const agrupadoLista = visao === 'lista' ? agruparPorDia(expandirOcorrencias(atividades, inicioDoDia, fimDaJanela)) : null;
+  const proximosDias = agrupadoLista ? chavesDaJanela.filter((c) => agrupadoLista.has(c)).map((c) => [c, agrupadoLista.get(c)]) : [];
 
   const daSemana = visao === 'semana'
     ? agruparPorDia(expandirOcorrencias(atividades, semana[0], new Date(semana[6].getFullYear(), semana[6].getMonth(), semana[6].getDate() + 1)))
     : null;
+  const periodosDaSemana = daSemana ? [...new Map([...daSemana.values()].flat().filter(ehPeriodo).map((a) => [a.id, a])).values()] : [];
   const diasComAtividade = visao === 'ano'
     ? new Set(agruparPorDia(expandirOcorrencias(atividades, new Date(ano, 0, 1), new Date(ano + 1, 0, 1))).keys())
     : null;
@@ -91,11 +89,15 @@ export function TelaMes({ atividades, agora, diaSelecionado, aoSelecionarDia, ao
     ano: [String(ano), null],
   }[visao] ?? [nomeDoMes(ano, mes), String(ano)];
 
-  const item = (atividade) => (
+  const metaDoItem = (atividade, dia) => {
+    const posicao = posicaoNoPeriodo(atividade, dia);
+    return posicao ? `Dia inteiro · dia ${posicao.k} de ${posicao.n}` : horario(atividade);
+  };
+  const item = (atividade, dia) => (
     <ItemAtividade
       key={chaveOcorrencia(atividade)}
       atividade={atividade}
-      meta={horario(atividade)}
+      meta={metaDoItem(atividade, dia)}
       aoEditar={aoEditar}
       aoAbrirOpcoes={aoAbrirOpcoes}
     />
@@ -130,10 +132,21 @@ export function TelaMes({ atividades, agora, diaSelecionado, aoSelecionarDia, ao
         <div className="tela-mes__lista">
           {semana.map((dia) => {
             const lista = daSemana.get(chaveDia(dia)) ?? [];
+            const chave = chaveDia(dia);
             return (
-              <div key={chaveDia(dia)}>
-                <GrupoAtividades titulo={tituloDia(dia)}>{[...lista].sort(porDiaInteiroEInicio).map(item)}</GrupoAtividades>
-                {lista.length === 0 && <p className="tela-mes__livre">Livre</p>}
+              <div key={chave} className={periodosDaSemana.length ? 'tela-mes__bloco' : undefined}>
+                {periodosDaSemana.map((p) => {
+                  const dias = diasCobertos(p).map(chaveDia);
+                  const dentro = dias.includes(chave);
+                  const classes = ['tela-mes__trilho'];
+                  if (dentro && dias[0] === chave) classes.push('tela-mes__trilho--inicio');
+                  if (dentro && dias.at(-1) === chave) classes.push('tela-mes__trilho--fim');
+                  return <span key={p.id} className={classes.join(' ')} aria-hidden="true" style={dentro ? { background: `var(--cor-atividade-${corDaAtividade(p)})` } : undefined} />;
+                })}
+                <div className="tela-mes__conteudo">
+                  <GrupoAtividades titulo={tituloDia(dia)}>{[...lista].sort(porDiaInteiroEInicio).map((a) => item(a, dia))}</GrupoAtividades>
+                  {lista.length === 0 && <p className="tela-mes__livre">Livre</p>}
+                </div>
               </div>
             );
           })}
@@ -158,7 +171,7 @@ export function TelaMes({ atividades, agora, diaSelecionado, aoSelecionarDia, ao
 
           <div className="tela-mes__dia" aria-live="polite">
             <GrupoAtividades titulo={mesmoDia(diaSelecionado, agora) ? `Hoje · ${titulo}` : titulo}>
-              {doDia.map(item)}
+              {doDia.map((a) => item(a, diaSelecionado))}
             </GrupoAtividades>
             {doDia.length === 0 && <p className="tela-mes__vazio">Nada neste dia. Toque em + para planejar.</p>}
           </div>
@@ -167,11 +180,12 @@ export function TelaMes({ atividades, agora, diaSelecionado, aoSelecionarDia, ao
 
       {visao === 'lista' && (
         <div className="tela-mes__lista">
-          {proximosDias.map((lista) => {
-            const dia = new Date(lista[0].inicio);
+          {proximosDias.map(([chave, lista]) => {
+            const [a, m, d] = chave.split('-').map(Number);
+            const dia = new Date(a, m - 1, d);
             return (
-              <GrupoAtividades key={chaveDia(dia)} titulo={tituloDia(dia)}>
-                {[...lista].sort(porDiaInteiroEInicio).map(item)}
+              <GrupoAtividades key={chave} titulo={tituloDia(dia)}>
+                {[...lista].sort(porDiaInteiroEInicio).map((atividade) => item(atividade, dia))}
               </GrupoAtividades>
             );
           })}
