@@ -1,0 +1,8 @@
+.barra-empilhada {
+  display: flex;
+  gap: 2px;
+  height: 16px;
+  border-radius: var(--raio-chip);
+  overflow: hidden;
+}
+.barra-empilhada__parte { flex-basis: 0; min-width: 4px; }
