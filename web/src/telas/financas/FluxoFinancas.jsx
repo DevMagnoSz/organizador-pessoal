@@ -15,14 +15,14 @@ import { TelaRelatorio } from './TelaRelatorio.jsx';
 import { TelaFixos } from './TelaFixos.jsx';
 import './FluxoFinancas.css';
 
-// Guarda a navegação interna da aba Finanças e mostra uma tela por vez.
+// Guarda a navegação interna da aba Finanças e mostra uma tela por vez. `inicial` = { categoriaAberta, mes } vindo do Painel.
 export function FluxoFinancas({
   gastos, categorias, carregado, erro, agora,
   aoSalvar, aoExcluir, aoSalvarVarios, aoExcluirParcelas, aoRestaurar, diaFechamento, aoMudarFechamento,
-  aoSalvarCategoria, aoApagarCategoria, aoTentarDeNovo,
+  aoSalvarCategoria, aoApagarCategoria, aoTentarDeNovo, inicial = null,
 }) {
   const [navegacao, setNavegacao] = useState(() => ({
-    mes: chaveMes(hojeLocal(agora)), categoriaAberta: null, formulario: null, formularioCategoria: null, relatorio: false, fixos: false,
+    mes: inicial?.mes ?? chaveMes(hojeLocal(agora)), categoriaAberta: inicial?.categoriaAberta ?? null, formulario: null, formularioCategoria: null, relatorio: false, fixos: false,
   }));
   const [menuCategoria, setMenuCategoria] = useState(false);
   const [aviso, setAviso] = useState(null); // { mensagem, excluidas }

@@ -22,7 +22,7 @@ import { MenuAcoesAtividade } from './componentes/MenuAcoesAtividade.jsx';
 import { AvisoAtualizacao } from './componentes/AvisoAtualizacao.jsx';
 import { podeMoverParaAmanha, moverParaAmanha, moverParaDia, duplicar } from './dominio/acoesAtividade.js';
 import { TelaErro } from './telas/TelaErro.jsx';
-import { TelaHoje } from './telas/TelaHoje.jsx';
+import { TelaPainel } from './telas/TelaPainel.jsx';
 import { TelaMes } from './telas/TelaMes.jsx';
 import { TelaAjustes } from './telas/TelaAjustes.jsx';
 import { FluxoFinancas } from './telas/financas/FluxoFinancas.jsx';
@@ -37,14 +37,15 @@ export default function App() {
   const backup = useBackup();
   const atualizacao = useAtualizacao();
   const agora = useAgora();
-  const [aba, setAba] = useState('hoje');
+  const [aba, setAba] = useState('painel');
   const [diaSelecionado, setDiaSelecionado] = useState(() => new Date());
   const [formulario, setFormulario] = useState(null); // null = fechado; { atividade, dataInicial, modelo, serie }
   const [menu, setMenu] = useState(null); // atividade com o menu "…" aberto
   const [busca, setBusca] = useState(false);
   const [gastoAberto, setGastoAberto] = useState(null); // formulário de gasto aberto pela Busca: { gasto, modelo }
   const [desfazer, setDesfazer] = useState(null); // { mensagem, acao } da última exclusão
-  const financas = useFinancas((aba === 'financas' || busca) && estado.situacao === 'pronto');
+  const [financasInicial, setFinancasInicial] = useState(null); // { categoriaAberta, mes } aberto pelo Painel
+  const financas = useFinancas((aba === 'financas' || aba === 'painel' || busca) && estado.situacao === 'pronto');
   const armazenamento = useArmazenamento(aba === 'ajustes');
   const bloqueio = useBloqueioSenhas();
   const aparencia = useAparencia();
@@ -138,23 +139,26 @@ export default function App() {
 
   const editar = (atividade) => setFormulario({ atividade: serieDe(atividade) });
   const fecharMenu = () => setMenu(null);
-  const criar = () => setFormulario({ atividade: null, dataInicial: aba === 'mes' ? diaSelecionado : agora });
+  const criar = () => setFormulario({ atividade: null, dataInicial: diaSelecionado });
 
   return (
     <div className="casca">
       {estado.aviso && <p role="alert" className="aviso">{estado.aviso}</p>}
       {atualizacao.disponivel && <AvisoAtualizacao aoAtualizar={atualizacao.atualizar} />}
       <div className="casca__tela">
-        {aba === 'hoje' && (
-          <TelaHoje
-            atividades={estado.atividades}
+        {aba === 'painel' && (
+          <TelaPainel
+            gastos={financas.gastos}
+            categorias={financas.categorias}
+            carregado={financas.carregado}
+            erro={financas.erro}
             agora={agora}
-            aoEditar={editar}
-            aoAbrirOpcoes={setMenu}
-            aoBuscar={() => setBusca(true)}
+            aoTentarDeNovo={financas.recarregar}
+            aoAbrirCategoria={(categoriaAberta, mes) => { setFinancasInicial({ categoriaAberta, mes }); setAba('financas'); }}
+            aoClassificar={() => { setFinancasInicial(null); setAba('financas'); }}
           />
         )}
-        {aba === 'mes' && (
+        {aba === 'agenda' && (
           <TelaMes
             atividades={estado.atividades}
             agora={agora}
@@ -167,6 +171,8 @@ export default function App() {
         )}
         {aba === 'financas' && (
           <FluxoFinancas
+            key={financasInicial ? `${financasInicial.categoriaAberta}-${financasInicial.mes}` : 'inicio'}
+            inicial={financasInicial}
             gastos={financas.gastos}
             categorias={financas.categorias}
             carregado={financas.carregado}
@@ -218,14 +224,9 @@ export default function App() {
             aparencia={aparencia}
           />
         )}
-        {(aba === 'hoje' || aba === 'mes') && (
-          <BotaoNovaAtividade
-            rotulo={aba === 'mes' ? 'Nova atividade no dia selecionado' : 'Nova atividade'}
-            aoCriar={criar}
-          />
-        )}
+        {aba === 'agenda' && <BotaoNovaAtividade rotulo="Nova atividade no dia selecionado" aoCriar={criar} />}
       </div>
-      <BarraAbas abaAtual={aba} aoMudarAba={(nova) => { if (nova !== 'senhas') bloqueio.bloquear(); setAba(nova); }} />
+      <BarraAbas abaAtual={aba} aoMudarAba={(nova) => { if (nova !== 'senhas') bloqueio.bloquear(); if (nova === 'financas') setFinancasInicial(null); setAba(nova); }} />
       {avisoDesfazer}
       {menu && (
         <MenuAcoesAtividade
