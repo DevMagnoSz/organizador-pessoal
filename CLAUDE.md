@@ -32,19 +32,19 @@ web/src/
 └── estilos/tokens.css        # tokens de design
 ```
 
-CSS de cada tela ou componente fica ao lado dele (`TelaHoje.css`).
+CSS de cada tela ou componente fica ao lado dele (`TelaMes.css`).
 
 ## Regras de negócio
 
 1. Atividade: `id` (UUID gerado no cliente), `titulo` (obrigatório), `descricao`, `inicio`, `fim`, `cor`, `dia_inteiro`, `repeticao`, `excecoes`, `updated_at`, `deleted_at`. Atividade não se conclui (decisão da usuária): sem marcar como feita, sem "Concluídas" nem "Atrasadas".
    - `cor`: `padrao` (a cor de destaque da paleta) · `azul` · `petroleo` · `ambar` · `terracota` · `grafite`. Escolhida no formulário; colore a prévia do mês e a marca da atividade nas listas.
-   - Abertura: tocar no ícone abre direto na tela inicial (Hoje), sem tela de recepção e sem cumprimento. O topo da Hoje tem só data, lupa, título e resumo. Nenhum nome de usuária aparece no app (decisão da usuária; tarefa em `docs/tarefas.md`).
-   - Hoje: Dia inteiro · Mais cedo (já passou hoje, apagada) · A seguir · Mais tarde · Próximos dias · Sem data. Dias anteriores só aparecem no Mês. O aviso de backup fica só em Ajustes (decisão da usuária). Lupa no topo (Hoje e Mês) → Busca.
-   - Dia inteiro: `dia_inteiro: true`, `inicio` = meia-noite local, `fim` = nulo. Fora do aviso de conflito.
+   - Abertura: tocar no ícone abre direto no Painel (aba 1), sem tela de recepção e sem cumprimento. Não há aba Hoje (decisão da usuária): o "hoje" é a Agenda com o dia de hoje selecionado. Nenhum nome de usuária aparece no app. O aviso de backup fica só em Ajustes (decisão da usuária). Lupa no topo da Agenda → Busca.
+   - Dia inteiro: `dia_inteiro: true`, `inicio` = meia-noite local, `fim` = nulo (um dia só). Fora do aviso de conflito.
+   - Período (ex.: Férias de 3 a 13): dia inteiro com `fim` = meia-noite local do último dia (campo "Até" no formulário, opcional). Não se repete. Ocupa todos os dias (`dominio/calendario.js`: `diasCobertos`, `agruparPorDia`). Na grade do mês é uma barra contínua na cor da atividade, quebrada na virada da semana, com pontas arredondadas só no início e no fim reais; na Semana uma linha vertical liga os dias; nas listas a meta é "Dia inteiro · dia 4 de 11". Mover mantém a quantidade de dias; o `.ics` vai até o último dia.
    - Repetição: `repeticao` = `null` · `diaria` · `diasuteis` (seg. a sex.) · `semanal` · `mensal` (exige início), sem data final. Ocorrências calculadas na leitura (`dominio/recorrencia.js`), nunca gravadas; mensal no dia 31 pula os meses curtos. `excecoes` = dias pulados (`AAAA-MM-DD`). Editar ou excluir vale para a série inteira; "Editar só este dia" (menu "…") pula o dia na série e cria uma atividade avulsa com as mudanças.
    - Conflito: o formulário avisa (sem impedir) quando o horário se sobrepõe a outra atividade ou ocorrência; sem fim conta 1 h.
    - Busca: atividades (título, descrição) e gastos (descrição, notas, categoria), sem diferenciar maiúsculas nem acentos. Senhas ficam fora (têm busca própria, atrás do bloqueio).
-   - Link: o primeiro endereço `http(s)` da descrição vira botão (ícone na linha; "Abrir link" no cartão A seguir) — para entrar na reunião com um toque.
+   - Link: o primeiro endereço `http(s)` da descrição vira botão (ícone na linha) — para entrar na reunião com um toque.
    - Duração: atalhos 15 min · 30 min · 1 h · 2 h abaixo do Fim (fim = início + duração).
    - Desfazer: excluir atividade ou gasto mostra "… excluído · Desfazer" por 5 s.
 2. `fim` ≥ `inicio` quando ambos existem.
@@ -53,8 +53,8 @@ CSS de cada tela ou componente fica ao lado dele (`TelaHoje.css`).
    - Limite conhecido: o armazenamento persistente só impede que o sistema apague os dados por falta de espaço. Limpar os dados do navegador (no Android, os dados do Chrome ou do site; no iPhone, apagar o ícone) apaga tudo — um PWA não tem como guardar dados fora do navegador. O backup é a única proteção.
 5. Backup: exportar pede frase-senha (mín. 8 caracteres, digitada duas vezes); restaurar substitui tudo, com confirmação de segundo toque.
    - Versão nova do app: o service worker baixa e espera; o topo mostra "Nova versão disponível." com Atualizar (`hooks/useAtualizacao.js`). Ao voltar para o app, confere de novo.
-6. Navegação por abas: Hoje · Mês · Finanças · Senhas · Ajustes. A aba Mês alterna Semana (os 7 dias, domingo a sábado, com as atividades; vazio = "Livre"; setas andam uma semana) · Mês (grade) · Ano (12 meses em miniatura com ponto nos dias com atividade; tocar num mês abre a grade dele) · Lista (14 dias a partir do dia selecionado). Na grade, cada dia da grade mostra a prévia das atividades (até 3 etiquetas com título e cor, depois "+N"), como o Calendário do iPhone. O botão + (flutuante) cria atividade já com data: na aba Hoje, hoje; na aba Mês, o dia selecionado (hoje → próxima hora cheia; outro dia → 09:00). O fim vem no mesmo dia (início + 1 h) e acompanha o início quando ele muda, mantendo a duração.
-7. Menu "…" de cada atividade (listas e cartão "A seguir"): Editar (em ocorrência: Editar a série e Editar só este dia), Mover para amanhã (só as de hoje ou de dias anteriores; mantém horário e duração), Mover para… (outra data; mantém horário e duração), Pular este dia (só em ocorrência de série), Adicionar ao Calendário (`.ics` com alerta 15 min antes, pelo Compartilhar — o lembrete fica com o calendário do aparelho), Duplicar (abre o formulário preenchido, como nova), Excluir (confirmação com segundo toque). Mover não aparece em atividade que se repete.
+6. Navegação por abas: Painel · Agenda · Finanças · Senhas · Ajustes. A aba Agenda alterna Semana (os 7 dias, domingo a sábado, com as atividades; vazio = "Livre"; setas andam uma semana) · Mês (grade) · Ano (12 meses em miniatura com ponto nos dias com atividade; tocar num mês abre a grade dele) · Lista (14 dias a partir do dia selecionado). Na grade, cada dia da grade mostra a prévia das atividades (até 3 etiquetas com título e cor, depois "+N"), como o Calendário do iPhone. O botão + (flutuante, só na Agenda) cria atividade já com data: o dia selecionado (hoje → próxima hora cheia; outro dia → 09:00). O fim vem no mesmo dia (início + 1 h) e acompanha o início quando ele muda, mantendo a duração.
+7. Menu "…" de cada atividade (listas da Agenda): Editar (em ocorrência: Editar a série e Editar só este dia), Mover para amanhã (só as de hoje ou de dias anteriores; mantém horário e duração), Mover para… (outra data; mantém horário e duração), Pular este dia (só em ocorrência de série), Adicionar ao Calendário (`.ics` com alerta 15 min antes, pelo Compartilhar — o lembrete fica com o calendário do aparelho), Duplicar (abre o formulário preenchido, como nova), Excluir (confirmação com segundo toque). Mover não aparece em atividade que se repete.
 8. A data do último backup fica em `localStorage`.
    - Aparência (Ajustes): Claro · Escuro. Na primeira abertura segue o tema do aparelho (`prefers-color-scheme`); a escolha fica em `localStorage` (`aparencia`, fora do backup).
 9. Senhas (aba Senhas, no padrão do app Senhas do iPhone). Credencial: `id`, `tipo` (`conta` | `wifi` | `nota`; nota segura só tem título e notas, fora de fraca/repetida), `titulo`, `usuario`, `senha`, `site`, `notas`, `segredo_2fa` (base32), `updated_at`, `deleted_at`.
@@ -77,10 +77,13 @@ CSS de cada tela ou componente fica ao lado dele (`TelaHoje.css`).
     - Categoria: no gasto novo, o seletor começa com "Mais usadas" (as 3 com mais gastos).
     - Duplicar (no formulário de edição): abre um novo gasto igual, com data de hoje.
     - Orçamento: `orcamento_centavos` opcional só em categoria principal; barra no cartão, `--danger` ao passar.
+    - Essencial: `essencial` (`true` | `false` | nulo = sem classificação) só em categoria principal, marcado no formulário da categoria; subcategorias herdam. Gasto sem categoria conta como sem classificação.
     - Total do mês com a variação contra o mês anterior.
     - Fatura do cartão: dia de fechamento (1–28) em `localStorage` (`financas.fechamentoCartao`, fora do backup); total do crédito do dia seguinte ao fechamento anterior até o fechamento.
     - Relatório exporta CSV do período e filtro (`;`, valor `1234,56`, BOM UTF-8).
     - Valores sempre em `R$` (`Intl.NumberFormat('pt-BR')`), algarismos tabulares.
+
+11. Painel (aba 1): dashboard financeiro dos gastos, período Mês ou Ano com ‹ ›. Blocos: resumo (total, variação contra o período anterior — no mês corrente, contra os mesmos dias do mês anterior —, média por dia, projeção do mês corrente = gasto até hoje + média diária × dias restantes); donut por categoria (5 maiores + "Outras", total no centro); pizza essencial · não essencial · sem classificação (com atalho para classificar); barras horizontais das 5 subcategorias de maior gasto ("Onde mais se gasta"); colunas da tendência (6 meses no Mês, 12 no Ano) com linha tracejada da média dos meses fechados, mês corrente parcial em cinza; linha do gasto acumulado do mês contra o mês anterior ("Ritmo do mês", só no Mês); barra empilhada 100% por forma de pagamento. Tocar numa fatia ou barra de categoria abre a lista dela em Finanças. Gráficos em CSS (`conic-gradient`) e SVG inline, sem biblioteca; cores das categorias = cores das atividades. O Relatório e o CSV continuam em Finanças.
 
 Fora do escopo por enquanto: categorias de atividades, multiusuário, ações rápidas no ícone (o iOS não suporta). Plano da 2ª leva: `docs/plano-funcionalidades-2.md`. Tarefas pendentes: `docs/tarefas.md`.
 

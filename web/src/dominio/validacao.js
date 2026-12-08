@@ -54,11 +54,12 @@ export function validarAtividade(dados) {
   if (typeof descricao !== 'string' || descricao.length > 2000) falhar('A descrição pode ter até 2000 caracteres.');
   const cor = dados.cor ?? 'padrao';
   if (!CORES.includes(cor)) falhar('Cor inválida.');
-  // Dia inteiro: início = meia-noite local, sem fim.
+  // Dia inteiro: início = meia-noite local; fim = meia-noite do último dia (período) ou nulo (um dia só).
   const dia_inteiro = dados.dia_inteiro === true;
   if (dia_inteiro && !inicio) falhar('Informe o dia.');
   const repeticao = dados.repeticao ?? null;
   if (!REPETICOES.includes(repeticao)) falhar('Repetição inválida.');
+  if (dia_inteiro && fim && repeticao) falhar('Um período não se repete.');
   if (repeticao && !inicio) falhar('Informe o início para repetir.');
   const excecoes = dados.excecoes ?? [];
   if (!Array.isArray(excecoes) || excecoes.length > 1000 || excecoes.some((d) => typeof d !== 'string' || !DIA.test(d))) {
@@ -66,7 +67,7 @@ export function validarAtividade(dados) {
   }
   return {
     id: validarId(dados.id), titulo: nomeObrigatorio(dados.titulo, 'título', 200), descricao, inicio,
-    fim: dia_inteiro ? null : fim, cor, dia_inteiro, repeticao, excecoes: repeticao ? [...new Set(excecoes)].sort() : [],
+    fim, cor, dia_inteiro, repeticao, excecoes: repeticao ? [...new Set(excecoes)].sort() : [],
     updated_at: carimbo(dados), deleted_at: null,
   };
 }
@@ -110,7 +111,10 @@ export function validarCategoriaGasto(dados, categorias) {
   // Orçamento mensal: só em categoria principal.
   const orcamento = dados.orcamento_centavos ?? null;
   if (orcamento !== null && (!Number.isInteger(orcamento) || orcamento < 1 || orcamento > 10_000_000_000)) falhar('Orçamento inválido.');
-  return { id, nome, pai_id, orcamento_centavos: pai_id ? null : orcamento, updated_at: carimbo(dados) };
+  // Essencial (Painel): true | false | null (sem classificação); só em categoria principal, subcategorias herdam.
+  const essencial = dados.essencial ?? null;
+  if (![true, false, null].includes(essencial)) falhar('Valor inválido: essencial.');
+  return { id, nome, pai_id, orcamento_centavos: pai_id ? null : orcamento, essencial: pai_id ? null : essencial, updated_at: carimbo(dados) };
 }
 
 export function validarGasto(dados, categorias) {

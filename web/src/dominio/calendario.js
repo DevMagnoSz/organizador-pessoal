@@ -14,13 +14,39 @@ export function montarSemanas(ano, mes) {
   return Array.from({ length: dias.length / 7 }, (_, i) => dias.slice(i * 7, i * 7 + 7));
 }
 
-// Atividades com início agrupadas por dia (chaveDia), cada lista ordenada por início.
+const meiaNoite = (iso) => { const d = new Date(iso); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+
+// Período: atividade de dia inteiro com `fim` (meia-noite local do último dia) depois do início.
+export const ehPeriodo = (a) => !!a.dia_inteiro && !!a.inicio && !!a.fim && meiaNoite(a.fim) > meiaNoite(a.inicio);
+
+// Dias (meia-noite local) que a atividade ocupa: o do início, ou todos os do período.
+export function diasCobertos(a) {
+  const primeiro = meiaNoite(a.inicio);
+  if (!ehPeriodo(a)) return [primeiro];
+  const ultimo = meiaNoite(a.fim);
+  const dias = [];
+  for (let d = primeiro; d <= ultimo; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) dias.push(d);
+  return dias;
+}
+
+// Posição de `dia` no período: { k: 1..n, n } (para "dia 4 de 11"); null fora dele ou se não for período.
+export function posicaoNoPeriodo(a, dia) {
+  if (!ehPeriodo(a)) return null;
+  const dias = diasCobertos(a);
+  const k = dias.findIndex((d) => chaveDia(d) === chaveDia(dia));
+  return k < 0 ? null : { k: k + 1, n: dias.length };
+}
+
+// Atividades com início agrupadas por dia (chaveDia), cada lista ordenada por início. Um período entra em
+// todos os dias que cobre.
 export function agruparPorDia(atividades) {
   const porDia = new Map();
   const ordenadas = atividades.filter((a) => a.inicio).sort((a, b) => new Date(a.inicio) - new Date(b.inicio));
   for (const atividade of ordenadas) {
-    const chave = chaveDia(new Date(atividade.inicio));
-    porDia.set(chave, [...(porDia.get(chave) ?? []), atividade]);
+    for (const dia of diasCobertos(atividade)) {
+      const chave = chaveDia(dia);
+      porDia.set(chave, [...(porDia.get(chave) ?? []), atividade]);
+    }
   }
   return porDia;
 }

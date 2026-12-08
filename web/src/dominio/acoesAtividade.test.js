@@ -47,3 +47,10 @@ test('duplicar tira id e updated_at', () => {
   const copia = duplicar({ id: 'x', updated_at: 'y', titulo: 'Call', inicio: null });
   assert.deepEqual(copia, { titulo: 'Call', inicio: null });
 });
+
+test('moverParaDia de período mantém a quantidade de dias', () => {
+  const ferias = { inicio: iso(2026, 11, 3), fim: iso(2026, 11, 13), dia_inteiro: true };
+  const movida = moverParaDia(ferias, '2027-01-05');
+  assert.equal(movida.inicio, iso(2027, 0, 5));
+  assert.equal(movida.fim, iso(2027, 0, 15));
+});

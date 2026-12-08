@@ -19,6 +19,13 @@ export function moverParaDia(atividade, dia) {
     : new Date(ano, mes - 1, diaDoMes, inicio.getHours(), inicio.getMinutes());
   const deslocamento = destino - inicio;
   const deslocar = (iso) => (iso ? new Date(new Date(iso).getTime() + deslocamento).toISOString() : null);
+  if (atividade.dia_inteiro && atividade.fim) {
+    // Período: anda em dias de calendário (o horário de verão não tira o fim da meia-noite).
+    const ini = new Date(atividade.inicio);
+    const dias = Math.round((new Date(ano, mes - 1, diaDoMes) - new Date(ini.getFullYear(), ini.getMonth(), ini.getDate())) / 864e5);
+    const f = new Date(atividade.fim);
+    return { ...atividade, inicio: destino.toISOString(), fim: new Date(f.getFullYear(), f.getMonth(), f.getDate() + dias).toISOString() };
+  }
   return { ...atividade, inicio: destino.toISOString(), fim: deslocar(atividade.fim) };
 }
 

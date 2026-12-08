@@ -44,6 +44,10 @@ test('categoria: dois níveis, nome único entre irmãs', () => {
   assert.throws(() => validarCategoriaGasto({ id: id(), nome: 'Conta', pai_id: luz.id }, todas), /não pode ter subcategorias/);
   assert.throws(() => validarCategoriaGasto({ ...casa, pai_id: casa.id }, todas), /dela mesma/);
   assert.throws(() => validarCategoriaGasto({ id: id(), nome: 'x', pai_id: id() }, todas), /não encontrada/);
+  assert.equal(validarCategoriaGasto({ id: id(), nome: 'Mercado', pai_id: null }, todas).essencial, null);
+  assert.equal(validarCategoriaGasto({ id: id(), nome: 'Mercado', pai_id: null, essencial: true }, todas).essencial, true);
+  assert.equal(validarCategoriaGasto({ id: id(), nome: 'Gás', pai_id: casa.id, essencial: true }, todas).essencial, null); // herda
+  assert.throws(() => validarCategoriaGasto({ id: id(), nome: 'x', pai_id: null, essencial: 'sim' }, todas), /essencial/);
 });
 
 test('gasto: centavos inteiros, dia do calendário válido, forma e categoria conhecidas', () => {
@@ -60,8 +64,11 @@ test('gasto: centavos inteiros, dia do calendário válido, forma e categoria co
 
 test('atividade: dia inteiro e repetição', () => {
   const base = { id: id(), titulo: 'x', inicio: '2026-11-16T03:00:00Z', fim: '2026-11-16T04:00:00Z' };
-  const d = validarAtividade({ ...base, dia_inteiro: true });
-  assert.equal(d.fim, null);
+  const ate = '2026-11-26T03:00:00.000Z';
+  assert.equal(validarAtividade({ ...base, fim: null, dia_inteiro: true }).fim, null);
+  assert.equal(validarAtividade({ ...base, fim: ate, dia_inteiro: true }).fim, ate); // período
+  assert.throws(() => validarAtividade({ ...base, fim: ate, dia_inteiro: true, repeticao: 'semanal' }), /período/);
+  assert.throws(() => validarAtividade({ ...base, fim: '2026-11-10T03:00:00Z', dia_inteiro: true }), /fim/);
   assert.equal(validarAtividade(base).repeticao, null);
   assert.deepEqual(validarAtividade({ ...base, repeticao: 'semanal', excecoes: ['2026-11-23', '2026-11-23'] }).excecoes, ['2026-11-23']);
   assert.deepEqual(validarAtividade({ ...base, excecoes: ['2026-11-23'] }).excecoes, []); // sem repetição, sem exceções

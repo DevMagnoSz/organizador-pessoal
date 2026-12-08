@@ -20,7 +20,8 @@ export function gerarIcs(atividade, agora) {
   const inicio = new Date(atividade.inicio);
   const diaInteiro = !!atividade.dia_inteiro;
   const excecoes = atividade.excecoes ?? [];
-  const diaSeguinte = new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate() + 1);
+  const ultimo = diaInteiro && atividade.fim ? new Date(atividade.fim) : inicio; // período: até o último dia
+  const diaSeguinte = new Date(ultimo.getFullYear(), ultimo.getMonth(), ultimo.getDate() + 1);
 
   const linhaExcecao = (dia) => {
     if (diaInteiro) return `EXDATE;VALUE=DATE:${dia.replace(/-/g, '')}`;

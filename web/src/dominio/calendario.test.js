@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chaveDia, montarSemanas, agruparPorDia, nomeDoMes, diasDaSemana } from './calendario.js';
+import { chaveDia, montarSemanas, agruparPorDia, nomeDoMes, diasDaSemana, diasCobertos, ehPeriodo, posicaoNoPeriodo } from './calendario.js';
 
 test('novembro/2026 começa no domingo', () => {
   const semanas = montarSemanas(2026, 10);
@@ -41,4 +41,30 @@ test('nomeDoMes com primeira maiúscula', () => {
 test('diasDaSemana: domingo a sábado, atravessa o mês', () => {
   assert.deepEqual(diasDaSemana(new Date(2026, 9, 1)).map(chaveDia), // quinta, 1º de outubro
     ['2026-09-27', '2026-09-28', '2026-09-29', '2026-09-30', '2026-10-01', '2026-10-02', '2026-10-03']);
+});
+
+const ferias = { id: 'f', dia_inteiro: true, inicio: new Date(2026, 11, 3).toISOString(), fim: new Date(2026, 11, 13).toISOString() };
+
+test('período entra em todos os dias que cobre', () => {
+  const porDia = agruparPorDia([ferias, { id: 'a', inicio: new Date(2026, 11, 5, 9).toISOString() }]);
+  assert.equal(porDia.size, 11);
+  assert.deepEqual(porDia.get('2026-12-05').map((a) => a.id), ['f', 'a']);
+  assert.ok(porDia.has('2026-12-13') && !porDia.has('2026-12-14'));
+});
+
+test('período atravessa o fim do mês e do ano', () => {
+  const virada = { ...ferias, inicio: new Date(2026, 11, 30).toISOString(), fim: new Date(2027, 0, 2).toISOString() };
+  assert.deepEqual(diasCobertos(virada).map(chaveDia), ['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02']);
+});
+
+test('dia inteiro sem fim (ou fim no mesmo dia) não é período', () => {
+  assert.equal(ehPeriodo({ ...ferias, fim: null }), false);
+  assert.equal(ehPeriodo({ ...ferias, fim: ferias.inicio }), false);
+  assert.equal(ehPeriodo({ ...ferias, dia_inteiro: false }), false);
+  assert.equal(diasCobertos({ ...ferias, fim: null }).length, 1);
+});
+
+test('posicaoNoPeriodo: dia k de n', () => {
+  assert.deepEqual(posicaoNoPeriodo(ferias, new Date(2026, 11, 6)), { k: 4, n: 11 });
+  assert.equal(posicaoNoPeriodo(ferias, new Date(2026, 11, 14)), null);
 });

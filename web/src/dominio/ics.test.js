@@ -35,6 +35,12 @@ test('dia inteiro usa VALUE=DATE e alerta às 9h', () => {
   assert.ok(l.includes('TRIGGER:PT9H'));
 });
 
+test('período de dia inteiro: DTEND no dia seguinte ao último', () => {
+  const l = linhas({ id: 'a4', titulo: 'Férias', inicio: new Date(2026, 11, 3).toISOString(), fim: new Date(2026, 11, 13).toISOString(), dia_inteiro: true });
+  assert.ok(l.includes('DTSTART;VALUE=DATE:20261203'));
+  assert.ok(l.includes('DTEND;VALUE=DATE:20261214'));
+});
+
 test('repetição com exceção gera RRULE e EXDATE no horário local do início', () => {
   const l = linhas({
     id: 'a3', titulo: 'Semanal', inicio: new Date(2026, 10, 13, 15, 0).toISOString(), fim: null,
