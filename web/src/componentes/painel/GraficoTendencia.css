@@ -1,0 +1,55 @@
+.grafico-tendencia {
+  --reserva-valor: 18px; /* altura do texto do valor acima da coluna */
+  display: grid;
+  gap: 6px;
+}
+
+.grafico-tendencia__area,
+.grafico-tendencia__rotulos { display: flex; gap: 4px; }
+
+.grafico-tendencia__area { position: relative; height: 160px; }
+.grafico-tendencia__coluna {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.grafico-tendencia__valor {
+  height: var(--reserva-valor);
+  font-size: 11px;
+  line-height: var(--reserva-valor);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.grafico-tendencia__barra {
+  display: block;
+  width: 100%;
+  height: calc((100% - var(--reserva-valor)) * var(--valor) / var(--maior));
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--accent);
+}
+.grafico-tendencia__barra--parcial { opacity: .4; }
+
+.grafico-tendencia__media {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc((100% - var(--reserva-valor)) * var(--valor) / var(--maior));
+  border-top: 1.5px dashed var(--muted);
+  pointer-events: none;
+}
+
+.grafico-tendencia__rotulos span {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--muted);
+}

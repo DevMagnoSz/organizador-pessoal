@@ -1,0 +1,120 @@
+.painel {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) var(--margem-lateral) 0;
+}
+
+.painel__corpo {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding-bottom: 24px;
+}
+
+.painel__titulo { padding: 8px 0 4px; font: var(--texto-titulo-tela); letter-spacing: -.02em; }
+
+.painel__seletor { display: flex; align-items: center; justify-content: space-between; font-weight: 600; }
+.painel__seletor button {
+  width: var(--alvo-toque);
+  height: var(--alvo-toque);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 28px;
+  line-height: 1;
+}
+
+.painel__rotulo { font: var(--texto-rotulo); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+
+.painel__cartao {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  border-radius: var(--raio-cartao);
+  background: var(--surface);
+}
+.painel__titulo-cartao { font: var(--texto-titulo-cartao); }
+
+/* Resumo */
+.painel__total { font: var(--texto-titulo-tela); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.painel__variacao { margin-top: -6px; font: var(--texto-meta); color: var(--muted); }
+.painel__variacao--alta { color: var(--danger); }
+.painel__minis { display: flex; gap: 12px; }
+.painel__mini { flex: 1; min-width: 0; display: grid; gap: 2px; padding: 12px; border-radius: 12px; background: var(--bg); }
+.painel__mini-valor { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Legendas (categoria, essencial, pagamento) */
+.painel__rosca { display: flex; justify-content: center; }
+.painel__rosca-valor { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.painel__essencial { display: flex; align-items: center; gap: 16px; }
+.painel__essencial .painel__legenda { flex: 1; min-width: 0; }
+
+.painel__legenda { list-style: none; padding: 0; display: grid; }
+.painel__legenda-linha {
+  width: 100%;
+  min-height: var(--alvo-toque);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: var(--texto-meta);
+  text-align: left;
+}
+button.painel__legenda-linha:active { transform: scale(.98); transition: transform var(--transicao-toque); }
+.painel__marca { flex: none; width: 12px; height: 12px; border-radius: 4px; }
+.painel__legenda-nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.painel__legenda-pct,
+.painel__legenda-valor { color: var(--muted); font-variant-numeric: tabular-nums; }
+.painel__legenda-valor { min-width: 4.5em; text-align: right; color: var(--ink); }
+
+.painel__link {
+  justify-self: start;
+  min-height: var(--alvo-toque);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: var(--texto-meta);
+  font-weight: 600;
+  text-align: left;
+}
+
+/* Onde mais se gasta */
+.painel__barras { list-style: none; padding: 0; display: grid; gap: 16px; }
+.painel__barra-item { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 6px 12px; }
+.painel__barra-nome { min-width: 0; display: grid; font-weight: 500; }
+.painel__barra-meta { font: var(--texto-meta); color: var(--muted); font-weight: 400; }
+.painel__barra-valor { font-weight: 600; font-variant-numeric: tabular-nums; }
+.painel__barra-trilho { grid-column: 1 / -1; height: 8px; border-radius: var(--raio-chip); background: var(--bg); overflow: hidden; }
+.painel__barra-preench { display: block; height: 100%; border-radius: var(--raio-chip); background: var(--accent); }
+
+/* Tendência e ritmo */
+.painel__nota { font: var(--texto-meta); color: var(--muted); font-variant-numeric: tabular-nums; }
+.painel__frase { font-weight: 500; font-variant-numeric: tabular-nums; }
+.painel__legenda-linhas { display: flex; gap: 16px; font: var(--texto-meta); color: var(--muted); }
+.painel__legenda-linhas span { display: inline-flex; align-items: center; gap: 6px; text-transform: capitalize; }
+.painel__traco { display: inline-block; width: 16px; height: 3px; border-radius: 2px; }
+.painel__traco--atual { background: var(--accent); }
+.painel__traco--anterior { background: var(--muted); opacity: .6; }
+
+/* Estados */
+.painel__vazio { margin-top: 32px; text-align: center; color: var(--muted); }
+.painel__aviso { display: grid; gap: 12px; padding: 20px; border-radius: var(--raio-cartao); background: var(--surface); }
+.painel__aviso p { color: var(--danger); }
+.painel__aviso button {
+  min-height: var(--alvo-toque);
+  border: 0;
+  border-radius: var(--raio-controle);
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+}
