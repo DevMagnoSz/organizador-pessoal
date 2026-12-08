@@ -10,6 +10,7 @@
   min-height: 0;
   overflow-y: auto;
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* sem isso o conteúdo largo estica a coluna além da tela */
   align-content: start;
   gap: 12px;
   padding-bottom: 24px;
@@ -52,8 +53,8 @@
 .painel__rosca { display: flex; justify-content: center; }
 .painel__rosca-valor { font-weight: 600; font-variant-numeric: tabular-nums; }
 
-.painel__essencial { display: flex; align-items: center; gap: 16px; }
-.painel__essencial .painel__legenda { flex: 1; min-width: 0; }
+.painel__essencial { display: flex; flex-direction: column; align-items: center; gap: 16px; } /* legenda embaixo: ao lado não cabe em 390px */
+.painel__essencial .painel__legenda { align-self: stretch; }
 
 .painel__legenda { list-style: none; padding: 0; display: grid; }
 .painel__legenda-linha {

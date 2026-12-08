@@ -65,7 +65,9 @@ test('resumo do mês corrente: compara com os mesmos dias do mês anterior, méd
   assert.equal(r2.anterior, 2000);
   assert.equal(r2.variacao, 100);
   assert.equal(r2.mediaDia, Math.round(4000 / 7));
-  assert.equal(r2.projecao, 4000 + Math.round(4000 * 24 / 7));
+  assert.equal(r2.projecao, 4000 + 5000); // + o que novembro gastou depois do dia 7
+  const semAnterior = resumo([gasto(3000, '2026-12-02'), gasto(1000, '2026-12-07')], '2026-12', '2026-12-07');
+  assert.equal(semAnterior.projecao, 4000 + Math.round(4000 * 24 / 7)); // sem novembro: média diária
 });
 
 test('resumo: dia 31 contra mês de 30 dias compara até o último dia dele', () => {

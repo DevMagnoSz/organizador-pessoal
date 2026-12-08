@@ -44,8 +44,14 @@ export function resumo(gastos, periodo, hoje) {
   const decorridos = estado === 'corrente' ? (mes ? Number(hoje.slice(8)) : diaDoAno(hoje)) : diasTotais;
 
   const mediaDia = estado === 'futuro' ? 0 : Math.round(atual / decorridos);
-  // Projeção só no mês corrente: total + média diária × dias que faltam (a média entra sem arredondar).
-  const projecao = mes && estado === 'corrente' ? atual + Math.round(atual * (diasTotais - decorridos) / decorridos) : null;
+  // Projeção só no mês corrente: gasto até hoje + o que o mês anterior gastou depois do mesmo dia (contas fixas
+  // do começo do mês não inflam a conta). Sem gasto no mês anterior: média diária × dias que faltam.
+  let projecao = null;
+  if (mes && estado === 'corrente') {
+    const restoAnterior = total(noPeriodo(ativos(gastos), periodoAnterior)) - anterior;
+    const temAnterior = noPeriodo(ativos(gastos), periodoAnterior).length > 0;
+    projecao = atual + (temAnterior ? restoAnterior : Math.round(atual * (diasTotais - decorridos) / decorridos));
+  }
   return {
     total: atual, anterior, variacao: estado === 'futuro' ? null : variacao(atual, anterior), mediaDia, projecao,
   };
@@ -75,7 +81,8 @@ export function porCategoria(gastos, categorias, limite = 5) {
     .sort(porValorDesc);
   const principais = itens.slice(0, limite);
   const resto = itens.slice(limite);
-  if (resto.length) principais.push({ id: 'outras', nome: `Outras (${resto.length})`, centavos: somaItens(resto) });
+  if (resto.length === 1) principais.push(resto[0]); // uma só: mostra o nome dela
+  else if (resto.length) principais.push({ id: 'outras', nome: `Outras (${resto.length})`, centavos: somaItens(resto) });
   return principais.map((i) => ({ ...i, fracao: soma ? i.centavos / soma : 0 }));
 }
 
