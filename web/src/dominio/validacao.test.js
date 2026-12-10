@@ -44,10 +44,6 @@ test('categoria: dois níveis, nome único entre irmãs', () => {
   assert.throws(() => validarCategoriaGasto({ id: id(), nome: 'Conta', pai_id: luz.id }, todas), /não pode ter subcategorias/);
   assert.throws(() => validarCategoriaGasto({ ...casa, pai_id: casa.id }, todas), /dela mesma/);
   assert.throws(() => validarCategoriaGasto({ id: id(), nome: 'x', pai_id: id() }, todas), /não encontrada/);
-  assert.equal(validarCategoriaGasto({ id: id(), nome: 'Mercado', pai_id: null }, todas).essencial, null);
-  assert.equal(validarCategoriaGasto({ id: id(), nome: 'Mercado', pai_id: null, essencial: true }, todas).essencial, true);
-  assert.equal(validarCategoriaGasto({ id: id(), nome: 'Gás', pai_id: casa.id, essencial: true }, todas).essencial, null); // herda
-  assert.throws(() => validarCategoriaGasto({ id: id(), nome: 'x', pai_id: null, essencial: 'sim' }, todas), /essencial/);
 });
 
 test('gasto: centavos inteiros, dia do calendário válido, forma e categoria conhecidas', () => {

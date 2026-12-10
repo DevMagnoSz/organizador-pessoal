@@ -111,10 +111,7 @@ export function validarCategoriaGasto(dados, categorias) {
   // Orçamento mensal: só em categoria principal.
   const orcamento = dados.orcamento_centavos ?? null;
   if (orcamento !== null && (!Number.isInteger(orcamento) || orcamento < 1 || orcamento > 10_000_000_000)) falhar('Orçamento inválido.');
-  // Essencial (Painel): true | false | null (sem classificação); só em categoria principal, subcategorias herdam.
-  const essencial = dados.essencial ?? null;
-  if (![true, false, null].includes(essencial)) falhar('Valor inválido: essencial.');
-  return { id, nome, pai_id, orcamento_centavos: pai_id ? null : orcamento, essencial: pai_id ? null : essencial, updated_at: carimbo(dados) };
+  return { id, nome, pai_id, orcamento_centavos: pai_id ? null : orcamento, updated_at: carimbo(dados) };
 }
 
 export function validarGasto(dados, categorias) {

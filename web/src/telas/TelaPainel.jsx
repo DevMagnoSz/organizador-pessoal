@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { deslocarMes, formatarValor, hojeLocal, noPeriodo, nomeMes, total } from '../dominio/financas.js';
 import {
-  essencialOuNao, mesPorExtenso, ondeMaisSeGasta, porCategoria, porPagamento, resumo, ritmo, rotuloComparacao,
+  mesPorExtenso, ondeMaisSeGasta, porCategoria, porPagamento, resumo, ritmo, rotuloComparacao,
   tendencia, valorInteiro,
 } from '../dominio/painel.js';
 import { Segmentos } from '../componentes/financas/Segmentos.jsx';
@@ -59,7 +59,7 @@ function Variacao({ valor, rotulo }) {
   );
 }
 
-export function TelaPainel({ gastos, categorias, carregado, erro, agora, aoTentarDeNovo, aoAbrirCategoria, aoClassificar }) {
+export function TelaPainel({ gastos, categorias, carregado, erro, agora, aoTentarDeNovo, aoAbrirCategoria }) {
   const hoje = hojeLocal(agora);
   const [tipo, setTipo] = useState('mes');
   const [mes, setMes] = useState(hoje.slice(0, 7));
@@ -75,7 +75,6 @@ export function TelaPainel({ gastos, categorias, carregado, erro, agora, aoTenta
       total: total(doPeriodo),
       resumo: resumo(gastos, periodo, hoje),
       categorias: porCategoria(doPeriodo, categorias),
-      essencial: essencialOuNao(doPeriodo, categorias),
       onde: ondeMaisSeGasta(doPeriodo, categorias),
       tendencia: tendencia(gastos, periodo, hoje),
       ritmo: ehMes ? ritmo(gastos, periodo, hoje) : null,
@@ -86,13 +85,8 @@ export function TelaPainel({ gastos, categorias, carregado, erro, agora, aoTenta
   const nomePeriodo = ehMes ? nomeMes(periodo) : periodo;
   const abrirCategoria = (id) => aoAbrirCategoria(id, ehMes ? periodo : corrente ? hoje.slice(0, 7) : `${periodo}-12`);
 
-  const { resumo: r, ritmo: ri, essencial: e } = dados;
+  const { resumo: r, ritmo: ri } = dados;
   const categoriasCor = dados.categorias.map((c, i) => ({ ...c, cor: CORES[i % CORES.length] }));
-  const partesEssencial = [
-    { id: 'essencial', nome: 'Essencial', centavos: e.essencial, cor: 'var(--accent)' },
-    { id: 'nao', nome: 'Não essencial', centavos: e.naoEssencial, cor: 'var(--cor-atividade-ambar)' },
-    { id: 'sem', nome: 'Sem classificação', centavos: e.semClassificacao, cor: 'var(--muted)' },
-  ].filter((p) => p.centavos > 0).map((p) => ({ ...p, fracao: p.centavos / dados.total }));
   const maiorOnde = dados.onde[0]?.centavos ?? 1;
   const pagamento = dados.pagamento.map((p) => ({ ...p, cor: COR_PAGAMENTO[p.id] ?? CORES[5] }));
   const mesesTendencia = dados.tendencia.meses.length;
@@ -155,21 +149,6 @@ export function TelaPainel({ gastos, categorias, carregado, erro, agora, aoTenta
                     aoAbrir={c.id === 'outras' ? undefined : () => abrirCategoria(c.id)} />
                 ))}
               </ul>
-            </Cartao>
-
-            <Cartao titulo="Essencial ou não">
-              <div className="painel__essencial">
-                <GraficoRosca itens={partesEssencial} tamanho={128} cheia
-                  descricao={`Essencial ou não: ${descreverItens(partesEssencial)}`} />
-                <ul className="painel__legenda">
-                  {partesEssencial.map((p) => <LinhaLegenda key={p.id} {...p} />)}
-                </ul>
-              </div>
-              {e.categoriasSemClassificacao > 0 && (
-                <button type="button" className="painel__link" onClick={aoClassificar}>
-                  Classificar categorias ({e.categoriasSemClassificacao} sem classificação) ›
-                </button>
-              )}
             </Cartao>
 
             <Cartao titulo="Onde mais se gasta">

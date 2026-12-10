@@ -1,7 +1,7 @@
 // Painel de Finanças: números e séries dos gráficos. Funções puras, dinheiro em centavos inteiros.
 // periodo = 'AAAA-MM' (mês) ou 'AAAA' (ano); hoje = 'AAAA-MM-DD' local. Gastos excluídos (deleted_at) são ignorados.
 import {
-  agrupar, deslocarMes, noPeriodo, nomeMes, nomeMesCurto, raizDe, total,
+  agrupar, deslocarMes, noPeriodo, nomeMes, nomeMesCurto, total,
 } from './financas.js';
 import { variacao } from './resumoFinancas.js';
 
@@ -84,24 +84,6 @@ export function porCategoria(gastos, categorias, limite = 5) {
   if (resto.length === 1) principais.push(resto[0]); // uma só: mostra o nome dela
   else if (resto.length) principais.push({ id: 'outras', nome: `Outras (${resto.length})`, centavos: somaItens(resto) });
   return principais.map((i) => ({ ...i, fracao: soma ? i.centavos / soma : 0 }));
-}
-
-// `gastos` já do período. Subcategoria usa o `essencial` da principal; sem categoria = sem classificação.
-export function essencialOuNao(gastos, categorias) {
-  const r = { essencial: 0, naoEssencial: 0, semClassificacao: 0, categoriasSemClassificacao: 0 };
-  const pendentes = new Set();
-  for (const g of ativos(gastos)) {
-    const raiz = raizDe(g.categoria_id, categorias);
-    const valor = categorias.find((c) => c.id === raiz)?.essencial ?? null;
-    if (valor === true) r.essencial += g.valor_centavos;
-    else if (valor === false) r.naoEssencial += g.valor_centavos;
-    else {
-      r.semClassificacao += g.valor_centavos;
-      if (raiz) pendentes.add(raiz);
-    }
-  }
-  r.categoriasSemClassificacao = pendentes.size;
-  return r;
 }
 
 // `gastos` já do período. Por subcategoria; gasto direto numa principal conta como a própria principal.

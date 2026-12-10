@@ -1,8 +1,8 @@
 import './GraficoRosca.css';
 
-// itens = [{ id, centavos, cor }] (cor = valor CSS, ex.: 'var(--accent)'). cheia = pizza em vez de rosca.
+// itens = [{ id, centavos, cor }] (cor = valor CSS, ex.: 'var(--accent)').
 // `children` fica no furo da rosca. Quem usa descreve o gráfico em `descricao` (role="img").
-export function GraficoRosca({ itens, tamanho, cheia = false, descricao, children }) {
+export function GraficoRosca({ itens, tamanho, descricao, children }) {
   const soma = itens.reduce((s, i) => s + i.centavos, 0) || 1;
   let acumulado = 0;
   const fatias = itens.map((i) => {
@@ -13,7 +13,7 @@ export function GraficoRosca({ itens, tamanho, cheia = false, descricao, childre
   return (
     <div className="grafico-rosca" role="img" aria-label={descricao}
       style={{ '--tamanho': `${tamanho}px`, background: `conic-gradient(${fatias.join(', ')})` }}>
-      {!cheia && <span className="grafico-rosca__furo">{children}</span>}
+      <span className="grafico-rosca__furo">{children}</span>
     </div>
   );
 }

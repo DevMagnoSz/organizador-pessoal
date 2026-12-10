@@ -1,14 +1,7 @@
 import { useState } from 'react';
 import { paraCentavos, raizes, subcategoriasDe, textoDeCentavos } from '../../dominio/financas.js';
-import { Segmentos } from '../../componentes/financas/Segmentos.jsx';
 import '../senhas/TelaFormularioSenha.css';
 import './TelaFormularioGasto.css';
-
-const OPCOES_ESSENCIAL = [
-  { id: 'sim', nome: 'Essencial' }, { id: 'nao', nome: 'Não essencial' }, { id: 'sem', nome: 'Sem classificação' },
-];
-const essencialParaOpcao = (v) => (v === true ? 'sim' : v === false ? 'nao' : 'sem');
-const opcaoParaEssencial = { sim: true, nao: false, sem: null };
 
 // categoria = null cria uma nova (subcategoria de `paiInicial`, se vier); senão edita.
 // aoSalvar pode lançar Error com .message.
@@ -17,7 +10,6 @@ export function TelaFormularioCategoria({ categoria, paiInicial = null, categori
   const [nome, setNome] = useState(categoria?.nome ?? '');
   const [paiId, setPaiId] = useState(categoria?.pai_id ?? paiInicial ?? '');
   const [orcamento, setOrcamento] = useState(categoria?.orcamento_centavos ? textoDeCentavos(categoria.orcamento_centavos) : '');
-  const [essencial, setEssencial] = useState(essencialParaOpcao(categoria?.essencial));
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
 
@@ -39,7 +31,6 @@ export function TelaFormularioCategoria({ categoria, paiInicial = null, categori
     try {
       await aoSalvar({
         id: categoria?.id ?? crypto.randomUUID(), nome: nome.trim(), pai_id: paiId || null, orcamento_centavos: orcamentoCentavos,
-        essencial: paiId ? null : opcaoParaEssencial[essencial],
       });
     } catch (falha) {
       setErro(falha.message);
@@ -73,12 +64,6 @@ export function TelaFormularioCategoria({ categoria, paiInicial = null, categori
                 <option key={r.id} value={r.id}>{r.nome}</option>
               ))}
             </select>
-          </div>
-        )}
-        {!paiId && (
-          <div className="formulario-senha__campo">
-            <span className="formulario-gasto__rotulo">Essencial</span>
-            <Segmentos rotulo="Essencial" opcoes={OPCOES_ESSENCIAL} valor={essencial} aoMudar={setEssencial} />
           </div>
         )}
         {!paiId && (

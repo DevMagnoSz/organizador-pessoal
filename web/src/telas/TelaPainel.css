@@ -49,12 +49,9 @@
 .painel__mini { flex: 1; min-width: 0; display: grid; gap: 2px; padding: 12px; border-radius: 12px; background: var(--bg); }
 .painel__mini-valor { font-weight: 600; font-variant-numeric: tabular-nums; }
 
-/* Legendas (categoria, essencial, pagamento) */
+/* Legendas (categoria, pagamento) */
 .painel__rosca { display: flex; justify-content: center; }
 .painel__rosca-valor { font-weight: 600; font-variant-numeric: tabular-nums; }
-
-.painel__essencial { display: flex; flex-direction: column; align-items: center; gap: 16px; } /* legenda embaixo: ao lado não cabe em 390px */
-.painel__essencial .painel__legenda { align-self: stretch; }
 
 .painel__legenda { list-style: none; padding: 0; display: grid; }
 .painel__legenda-linha {
@@ -76,18 +73,6 @@ button.painel__legenda-linha:active { transform: scale(.98); transition: transfo
 .painel__legenda-pct,
 .painel__legenda-valor { color: var(--muted); font-variant-numeric: tabular-nums; }
 .painel__legenda-valor { min-width: 4.5em; text-align: right; color: var(--ink); }
-
-.painel__link {
-  justify-self: start;
-  min-height: var(--alvo-toque);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--accent);
-  font: var(--texto-meta);
-  font-weight: 600;
-  text-align: left;
-}
 
 /* Onde mais se gasta */
 .painel__barras { list-style: none; padding: 0; display: grid; gap: 16px; }

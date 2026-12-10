@@ -8,3 +8,7 @@ Implementado e testado no navegador (390×844, claro e escuro): abertura direta 
 - [ ] Android: backup salvo no Google Drive e restaurado.
 - [ ] iPhone: ícone novo (remover e adicionar de novo à Tela de Início), Face ID pela opção "desbloqueio do aparelho" (quem já tinha ativado continua ativo).
 - [ ] iPhone no tema escuro: barra de status legível (o `apple-mobile-web-app-status-bar-style` é `default`; se ficar texto escuro sobre preto, avaliar `black-translucent`).
+
+## A estudar
+
+- [ ] Finanças: verificar a possibilidade de conectar com o banco (Open Finance) para importar gastos. Atenção: o app é 100% local, sem servidor — conferir se há como fazer sem backend próprio (agregadores costumam exigir servidor e chave de API) ou se a saída é importar o extrato (OFX/CSV) baixado do banco.

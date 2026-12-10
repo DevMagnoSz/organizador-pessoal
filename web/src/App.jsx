@@ -155,7 +155,6 @@ export default function App() {
             agora={agora}
             aoTentarDeNovo={financas.recarregar}
             aoAbrirCategoria={(categoriaAberta, mes) => { setFinancasInicial({ categoriaAberta, mes }); setAba('financas'); }}
-            aoClassificar={() => { setFinancasInicial(null); setAba('financas'); }}
           />
         )}
         {aba === 'agenda' && (

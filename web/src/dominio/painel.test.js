@@ -1,16 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  resumo, rotuloComparacao, porCategoria, essencialOuNao, ondeMaisSeGasta, tendencia, ritmo, porPagamento,
+  resumo, rotuloComparacao, porCategoria, ondeMaisSeGasta, tendencia, ritmo, porPagamento,
   valorInteiro, valorCurto,
 } from './painel.js';
 
 const categorias = [
-  { id: 'casa', nome: 'Casa', pai_id: null, essencial: true },
-  { id: 'luz', nome: 'Luz', pai_id: 'casa', essencial: null },
-  { id: 'agua', nome: 'Água', pai_id: 'casa', essencial: null },
-  { id: 'lazer', nome: 'Lazer', pai_id: null, essencial: false },
-  { id: 'mercado', nome: 'Mercado', pai_id: null, essencial: null },
+  { id: 'casa', nome: 'Casa', pai_id: null },
+  { id: 'luz', nome: 'Luz', pai_id: 'casa' },
+  { id: 'agua', nome: 'Água', pai_id: 'casa' },
+  { id: 'lazer', nome: 'Lazer', pai_id: null },
+  { id: 'mercado', nome: 'Mercado', pai_id: null },
 ];
 let n = 0;
 const gasto = (valor, data, categoria_id = null, forma_pagamento = 'pix', extra = {}) => (
@@ -34,14 +34,6 @@ test('porCategoria: agrupa o resto em "Outras (N)"', () => {
     ['casa', 'Casa', 400], ['lazer', 'Lazer', 300], ['outras', 'Outras (2)', 300],
   ]);
   assert.deepEqual(porCategoria([], categorias), []);
-});
-
-test('essencialOuNao: subcategoria herda da principal; sem categoria e sem classificação juntas', () => {
-  const gastos = [gasto(1000, '2026-12-01', 'luz'), gasto(500, '2026-12-01', 'lazer'), gasto(200, '2026-12-01', 'mercado'),
-    gasto(50, '2026-12-01', 'mercado'), gasto(70, '2026-12-01')];
-  assert.deepEqual(essencialOuNao(gastos, categorias), {
-    essencial: 1000, naoEssencial: 500, semClassificacao: 320, categoriasSemClassificacao: 1,
-  });
 });
 
 test('ondeMaisSeGasta: por subcategoria; gasto direto na principal conta como ela', () => {
