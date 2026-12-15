@@ -90,7 +90,7 @@ export function TelaPainel({ gastos, categorias, carregado, erro, agora, aoTenta
   const maiorOnde = dados.onde[0]?.centavos ?? 1;
   const pagamento = dados.pagamento.map((p) => ({ ...p, cor: COR_PAGAMENTO[p.id] ?? CORES[5] }));
   const mesesTendencia = dados.tendencia.meses.length;
-  const mesAnterior = mesPorExtenso(deslocarMes(periodo, -1));
+  const mesAnterior = ehMes ? mesPorExtenso(deslocarMes(periodo, -1)) : null;
   const mostrarRitmo = ri && (ri.atual.some((v) => v > 0) || ri.anterior.at(-1) > 0);
 
   return (
