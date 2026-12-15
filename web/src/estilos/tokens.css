@@ -37,7 +37,7 @@
 
 /* ---------- Cores do sistema do iPhone (única paleta) ---------- */
 :root {
-  --bg: #f2f2f7; --surface: #ffffff; --ink: #000000; --muted: #6c6c70;
+  --bg: #ffffff; --surface: #f2f2f7; --ink: #000000; --muted: #6c6c70;
   --accent: #007aff; --accent-ink: #ffffff; --danger: #d70015;
   color-scheme: light;
 }

@@ -113,8 +113,8 @@ Toda cor vem destes tokens; nada de cor literal em componente.
 
 | Token | Claro | Escuro | Uso |
 |---|---|---|---|
-| `--bg` | `#f2f2f7` | `#000000` | fundo da tela |
-| `--surface` | `#ffffff` | `#1c1c1e` | campos, cartões, áreas secundárias |
+| `--bg` | `#ffffff` | `#000000` | fundo da tela |
+| `--surface` | `#f2f2f7` | `#1c1c1e` | campos, cartões, áreas secundárias |
 | `--ink` | `#000000` | `#ffffff` | texto principal; fundo do botão + |
 | `--muted` | `#6c6c70` | `#98989f` | texto secundário, horários, rótulos de grupo |
 | `--accent` | `#007aff` | `#0a84ff` | card "A seguir", links, seleção |
@@ -122,7 +122,7 @@ Toda cor vem destes tokens; nada de cor literal em componente.
 | `--danger` | `#d70015` | `#ff453a` | erros, apagar, senha fraca |
 | `--line` | `color-mix(in srgb, var(--ink) 10%, transparent)` | (mesma fórmula) | divisórias |
 
-- `<meta name="theme-color">` acompanha o `--bg` do tema ativo (`#f2f2f7` / `#000000`); o manifest fica com o claro.
+- `<meta name="theme-color">` acompanha o `--bg` do tema ativo (`#ffffff` / `#000000`); o manifest fica com o claro.
 - Cores das atividades (`cor`) e dos gráficos precisam manter contraste nos dois temas.
 - Ícone do app: representa o projeto (agenda/organizador — ex.: página de calendário estilizada), nunca a inicial de um nome. Símbolo branco sobre `--accent`, traço simples, sem detalhes finos. Arquivos em `web/public/`: `apple-touch-icon.png` (180), `icone-192.png`, `icone-512.png` (também `maskable`, símbolo dentro dos 80% centrais) e `favicon.png`.
 - Fonte: a do sistema (San Francisco no iPhone, Roboto no Android) pela pilha `-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Helvetica Neue", Arial, sans-serif`. Sem fonte baixada.
