@@ -97,7 +97,7 @@
 .grade-mes__barra {
   min-width: 0;
   padding: 0 4px;
-  color: var(--accent-ink);
+  color: var(--texto-sobre-cor);
   font: 600 10px/16px var(--fonte);
   text-align: left;
   white-space: nowrap;

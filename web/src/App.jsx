@@ -225,7 +225,7 @@ export default function App() {
         )}
         {aba === 'agenda' && <BotaoNovaAtividade rotulo="Nova atividade no dia selecionado" aoCriar={criar} />}
       </div>
-      <BarraAbas abaAtual={aba} aoMudarAba={(nova) => { if (nova !== 'senhas') bloqueio.bloquear(); if (nova === 'financas') setFinancasInicial(null); setAba(nova); }} />
+      <BarraAbas abaAtual={aba} aoMudarAba={(nova) => { if (nova === 'financas') setFinancasInicial(null); setAba(nova); }} />
       {avisoDesfazer}
       {menu && (
         <MenuAcoesAtividade

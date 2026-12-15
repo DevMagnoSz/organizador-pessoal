@@ -33,6 +33,7 @@
   --cor-atividade-ambar: #b8862b;
   --cor-atividade-terracota: #b0473a;
   --cor-atividade-grafite: #6b6763;
+  --texto-sobre-cor: #ffffff; /* texto ou símbolo sobre a cor da atividade */
 }
 
 /* ---------- Cores do sistema do iPhone (única paleta) ---------- */
@@ -47,4 +48,11 @@
   --bg: #000000; --surface: #1c1c1e; --ink: #ffffff; --muted: #98989f;
   --accent: #0a84ff; --accent-ink: #ffffff; --danger: #ff453a;
   color-scheme: dark;
+  /* Cores das atividades e dos gráficos clareadas para o fundo escuro (≥ 4,7:1 sobre --surface); texto preto sobre elas. */
+  --cor-atividade-azul: #7aa7d9;
+  --cor-atividade-petroleo: #4fb8c4;
+  --cor-atividade-ambar: #e3ac45;
+  --cor-atividade-terracota: #e8776a;
+  --cor-atividade-grafite: #aaa49e;
+  --texto-sobre-cor: #000000;
 }

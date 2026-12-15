@@ -14,6 +14,7 @@ async function resumir(codigo, sal) {
   return paraBase64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(sal + codigo)));
 }
 
+// Desbloqueia uma vez por abertura do app: o estado fica só na memória, então fechar e abrir o app bloqueia de novo.
 export function useBloqueioSenhas() {
   const [config, setConfig] = useState(ler);
   const [desbloqueado, setDesbloqueado] = useState(false);
@@ -21,10 +22,6 @@ export function useBloqueioSenhas() {
 
   useEffect(() => {
     window.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable?.().then(setAparelhoDisponivel, () => {});
-    // Saiu do app: bloqueia de novo.
-    const aoOcultar = () => { if (document.hidden) setDesbloqueado(false); };
-    document.addEventListener('visibilitychange', aoOcultar);
-    return () => document.removeEventListener('visibilitychange', aoOcultar);
   }, []);
 
   function guardar(nova) {
@@ -81,7 +78,6 @@ export function useBloqueioSenhas() {
     aparelhoAtivo: Boolean(config?.faceId),
     aparelhoDisponivel,
     desbloqueado,
-    bloquear: () => setDesbloqueado(false),
     criarCodigo, entrarComCodigo, entrarComAparelho, ativarAparelho, desativarAparelho,
   };
 }

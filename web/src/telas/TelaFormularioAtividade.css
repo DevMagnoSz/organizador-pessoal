@@ -70,7 +70,7 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  color: var(--cor-secao-simbolo);
+  color: var(--texto-sobre-cor);
   transition: transform var(--transicao-toque);
 }
 .tela-formulario__cor:active .tela-formulario__cor-circulo { transform: scale(.98); }

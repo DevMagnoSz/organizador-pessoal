@@ -34,7 +34,7 @@
   border-radius: 4px 4px 0 0;
   background: var(--accent);
 }
-.grafico-tendencia__barra--parcial { opacity: .4; }
+.grafico-tendencia__barra--parcial { background: var(--muted); } /* mês corrente parcial, em cinza */
 
 .grafico-tendencia__media {
   position: absolute;
