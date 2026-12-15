@@ -16,14 +16,19 @@ export function montarSemanas(ano, mes) {
 
 const meiaNoite = (iso) => { const d = new Date(iso); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
 
-// Período: atividade de dia inteiro com `fim` (meia-noite local do último dia) depois do início.
-export const ehPeriodo = (a) => !!a.dia_inteiro && !!a.inicio && !!a.fim && meiaNoite(a.fim) > meiaNoite(a.inicio);
+// Último dia ocupado: no dia inteiro, `fim` já é a meia-noite do último dia; com horário, terminar à
+// meia-noite não ocupa o dia seguinte (como no iPhone).
+const ultimoDia = (a) => (a.dia_inteiro ? meiaNoite(a.fim) : meiaNoite(new Date(new Date(a.fim) - 1)));
+
+// Período: termina num dia depois do início — dia inteiro com "Até" (Férias) ou com horário (Viagem 17/12 14:00 → 19/12 10:00).
+// Não se repete: uma série que vira a noite (23:00–01:00) fica só no dia em que começa.
+export const ehPeriodo = (a) => !!a.inicio && !!a.fim && !a.repeticao && ultimoDia(a) > meiaNoite(a.inicio);
 
 // Dias (meia-noite local) que a atividade ocupa: o do início, ou todos os do período.
 export function diasCobertos(a) {
   const primeiro = meiaNoite(a.inicio);
   if (!ehPeriodo(a)) return [primeiro];
-  const ultimo = meiaNoite(a.fim);
+  const ultimo = ultimoDia(a);
   const dias = [];
   for (let d = primeiro; d <= ultimo; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) dias.push(d);
   return dias;

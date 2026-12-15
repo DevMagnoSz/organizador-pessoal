@@ -13,8 +13,9 @@ import './TelaMes.css';
 
 const horario = ({ inicio, fim, dia_inteiro: diaInteiro }) => (diaInteiro ? 'Dia inteiro' : fim ? `${formatarHora(inicio)} – ${formatarHora(fim)}` : formatarHora(inicio));
 
-// Dia inteiro primeiro, depois por início.
-const porDiaInteiroEInicio = (a, b) => Boolean(b.dia_inteiro) - Boolean(a.dia_inteiro) || new Date(a.inicio) - new Date(b.inicio);
+// Dia inteiro e períodos primeiro, depois por início.
+const ocupaODia = (a) => Boolean(a.dia_inteiro) || ehPeriodo(a);
+const porDiaInteiroEInicio = (a, b) => ocupaODia(b) - ocupaODia(a) || new Date(a.inicio) - new Date(b.inicio);
 
 const OPCOES_VISAO = [
   { id: 'semana', nome: 'Semana' }, { id: 'mes', nome: 'Mês' }, { id: 'ano', nome: 'Ano' }, { id: 'lista', nome: 'Lista' },
@@ -91,7 +92,11 @@ export function TelaMes({ atividades, agora, diaSelecionado, aoSelecionarDia, ao
 
   const metaDoItem = (atividade, dia) => {
     const posicao = posicaoNoPeriodo(atividade, dia);
-    return posicao ? `Dia inteiro · dia ${posicao.k} de ${posicao.n}` : horario(atividade);
+    if (!posicao) return horario(atividade);
+    const { k, n } = posicao;
+    const quando = atividade.dia_inteiro || (k > 1 && k < n) ? 'Dia inteiro'
+      : k === 1 ? `Começa ${formatarHora(atividade.inicio)}` : `Até ${formatarHora(atividade.fim)}`;
+    return `${quando} · dia ${k} de ${n}`;
   };
   const item = (atividade, dia) => (
     <ItemAtividade

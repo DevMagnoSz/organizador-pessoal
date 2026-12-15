@@ -60,8 +60,18 @@ test('período atravessa o fim do mês e do ano', () => {
 test('dia inteiro sem fim (ou fim no mesmo dia) não é período', () => {
   assert.equal(ehPeriodo({ ...ferias, fim: null }), false);
   assert.equal(ehPeriodo({ ...ferias, fim: ferias.inicio }), false);
-  assert.equal(ehPeriodo({ ...ferias, dia_inteiro: false }), false);
   assert.equal(diasCobertos({ ...ferias, fim: null }).length, 1);
+});
+
+test('com horário: vira período quando termina em outro dia; fim à meia-noite não ocupa o dia seguinte', () => {
+  const viagem = { id: 'v', inicio: new Date(2026, 11, 17, 14).toISOString(), fim: new Date(2026, 11, 19, 10).toISOString() };
+  assert.ok(ehPeriodo(viagem));
+  assert.deepEqual(diasCobertos(viagem).map(chaveDia), ['2026-12-17', '2026-12-18', '2026-12-19']);
+  const ateMeiaNoite = { ...viagem, fim: new Date(2026, 11, 18).toISOString() };
+  assert.equal(ehPeriodo(ateMeiaNoite), false);
+  assert.equal(ehPeriodo({ ...viagem, fim: new Date(2026, 11, 17, 18).toISOString() }), false);
+  assert.ok(ehPeriodo({ ...viagem, fim: new Date(2026, 11, 18, 0, 30).toISOString() })); // virou a noite
+  assert.equal(ehPeriodo({ ...viagem, repeticao: 'semanal' }), false);
 });
 
 test('posicaoNoPeriodo: dia k de n', () => {
